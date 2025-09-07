@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IP TRACKER EVOLUTION</title>
+<style>
+  body {font-family:Arial;background:#000;color:#bff;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+  .card{background:#001214;padding:20px;border-radius:14px;box-shadow:0 0 20px rgba(0,255,255,0.3);width:360px}
+  h2{text-align:center;color:#6ff}
+  input{width:100%;padding:10px;margin:10px 0;border:1px solid #0ff;background:#000;color:#bff;border-radius:8px}
+  button{width:100%;padding:12px;background:#0ff;color:#000;font-weight:bold;border:none;border-radius:8px;cursor:pointer}
+  .result{margin-top:15px;font-size:14px;line-height:1.5}
+  .label{font-weight:bold;color:#8ff}
+  .maps-btn{
+    display:block;
+    margin-top:12px;
+    text-align:center;
+    padding:12px;
+    background:#0ff;
+    color:#000;
+    font-weight:bold;
+    border-radius:8px;
+    text-decoration:none;
+    box-shadow:0 0 10px rgba(0,255,255,0.5);
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>IP - TRACKER EVOLUTION</h2>
+    <input type="text" id="ipInput" placeholder="Masukkan IP, contoh: 8.8.8.8" />
+    <button onclick="trackIP()">🔎 Track IP</button>
+    <div class="result" id="resultBox"></div>
+  </div>
+
+<script>
+async function trackIP(){
+  const ip = document.getElementById("ipInput").value.trim();
+  if(!ip){alert("Masukkan IP dulu!");return;}
+  const resultBox = document.getElementById("resultBox");
+  resultBox.innerHTML = "⏳ Sedang mencari data...";
+  try{
+    const res = await fetch(`http://ip-api.com/json/${ip}`);
+    const data = await res.json();
+    if(data.status === "fail"){
+      resultBox.innerHTML = "❌ Gagal: " + data.message;
+      return;
+    }
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${data.lat},${data.lon}`;
+    resultBox.innerHTML = `
+      <div><span class="label">IP:</span> ${data.query}</div>
+      <div><span class="label">Negara:</span> ${data.country}</div>
+      <div><span class="label">Region:</span> ${data.regionName}</div>
+      <div><span class="label">Kota:</span> ${data.city}</div>
+      <div><span class="label">ISP:</span> ${data.isp}</div>
+      <div><span class="label">Org:</span> ${data.org}</div>
+      <div><span class="label">Timezone:</span> ${data.timezone}</div>
+      <div><span class="label">Koordinat:</span> ${data.lat}, ${data.lon}</div>
+      <a href="${mapsUrl}" target="_blank" class="maps-btn">📍 Go to Maps</a>
+    `;
+  }catch(e){
+    resultBox.innerHTML = "❌ Error: " + e.message;
+  }
+}
+</script>
+</body>
+</html>
